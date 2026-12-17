@@ -1,833 +1,217 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>برنامه‌ریز انتخاب واحد — پردیس مردانه</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>برنامه‌ریز مضامین</title>
+<meta name="claude:search" content="Interactive weekly timetable planner for choosing open course sections of a law program at a men’s campus. Course names are shown in Arabic. You pick one section per course, see the week fill up, and get warned about time clashes and full sections. Also known as a course registration or schedule builder.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --card:rgba(255,255,255,.045);
-  --card-2:rgba(255,255,255,.03);
-  --line:rgba(255,255,255,.08);
-  --txt:#e8ecf6;
-  --muted:#93a0bd;
-  --gold:#f0c674;
-  --gold-2:#e0a84a;
-  --ok:#34d399;
-  --warn:#fbbf24;
-  --bad:#f87171;
-  --blue:#60a5fa;
-  --violet:#a78bfa;
+*{box-sizing:border-box;margin:0}
+:root{--bg:#eceff5;--card:#fff;--ink:#16203a;--mute:#5d6882;--line:#d9dfec;--gold:#a97c1f;--soft:#f3f5fa;--r:44px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1222;--card:#141d35;--ink:#e9edf7;--mute:#97a3bf;--line:#26324f;--gold:#e0b45a;--soft:#0f1830}}
+:root[data-theme="dark"]{--bg:#0b1222;--card:#141d35;--ink:#e9edf7;--mute:#97a3bf;--line:#26324f;--gold:#e0b45a;--soft:#0f1830}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font-family:'Vazirmatn',Tahoma,sans-serif;line-height:1.7}
+button,input{font:inherit;color:inherit}
+.hero{position:relative;overflow:hidden;text-align:center;color:#fff;padding:34px 20px 70px;background:linear-gradient(140deg,#10244a,#0f4c5c)}
+.hero::before{content:"";position:absolute;inset:0;opacity:.16;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23e0b45a' stroke-width='1.2'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E")}
+.hero>*{position:relative}
+.hero small{color:#e0b45a}
+.hero h1{font-weight:800;font-size:clamp(28px,5vw,44px);margin:2px 0}
+.ar{font-family:'Amiri',serif}
+.hero .ar{font-size:clamp(18px,3vw,24px);opacity:.92}
+.stats{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.stats div{min-width:130px;padding:8px 18px;border:1px solid #e0b45a66;border-radius:40px;background:#ffffff12;backdrop-filter:blur(4px)}
+.stats b{font-size:26px;margin-inline-end:8px;color:#e0b45a}
+.wrap{max-width:1240px;margin:-38px auto 40px;padding:0 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:920px){.wrap{grid-template-columns:1fr}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:14px}
+.tabs{display:flex;background:var(--soft);border-radius:10px;padding:3px}
+.tabs button{border:0;background:none;padding:5px 14px;border-radius:8px;cursor:pointer;color:var(--mute)}
+.tabs .on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 4px #0002}
+.bar input[type=search]{flex:1;min-width:140px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 12px}
+.bar label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center;cursor:pointer}
+.c{background:var(--card);border:1px solid var(--line);border-inline-start:6px solid hsl(var(--hue) 55% 45%);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.c.done{box-shadow:0 0 0 2px hsl(var(--hue) 55% 45% / .45)}
+.c header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.c h3{font-family:'Amiri',serif;font-size:24px;line-height:1.35}
+.tags{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}
+.tags span{border:1px solid var(--line);border-radius:6px;padding:0 7px}
+.en{font-size:13px;color:var(--mute)}
+.tick{background:hsl(var(--hue) 55% 42%);color:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;flex:none}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.s{text-align:start;background:var(--soft);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer;display:grid;gap:2px;transition:border-color .15s,background .15s,transform .15s}
+.s:hover{border-color:hsl(var(--hue) 55% 50%);transform:translateY(-1px)}
+.s:focus-visible,.tabs button:focus-visible,.go:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.s.on{border-color:hsl(var(--hue) 55% 45%);background:hsl(var(--hue) 55% 45% / .16)}
+.s.off{opacity:.5;cursor:not-allowed}.s.off:hover{transform:none;border-color:var(--line)}
+.s b{font-weight:600;font-size:14px}.s em{font-style:normal;font-size:13px;color:var(--mute)}
+.s small{font-size:12px;color:var(--mute)}
+.s .m{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:3px}
+.s .m u{display:block;height:100%;background:hsl(var(--hue) 55% 48%)}
+.s.off small{color:#c2453b}
+.note{font-size:13.5px;color:var(--mute)}
+.lock{background:repeating-linear-gradient(135deg,var(--card) 0 12px,var(--soft) 12px 24px)}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.side h2{font-size:18px;margin-bottom:10px}
+.scroll{overflow-x:auto}
+.tt{min-width:540px}
+.th,.tb{display:grid;grid-template-columns:44px repeat(6,1fr)}
+.th b{font-size:12.5px;text-align:center;padding:4px 0;color:var(--gold)}
+.tb{margin:9px 0}
+.tc{position:relative}
+.tc span{position:absolute;inset-inline-end:6px;transform:translateY(-50%);font-size:10px;color:var(--mute);direction:ltr}
+.col{position:relative;height:calc(var(--r)*12);border-inline-start:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 calc(var(--r) - 1px),var(--line) calc(var(--r) - 1px) var(--r))}
+.b{position:absolute;inset-inline:2px;border-radius:8px;background:hsl(var(--hue) 55% 38%);color:#fff;font-size:10.5px;line-height:1.35;padding:3px 5px;overflow:hidden;box-shadow:0 2px 6px #0004;animation:pop .25s ease-out}
+.b strong{display:block;font-family:'Amiri',serif;font-size:13px}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+@media(prefers-reduced-motion:reduce){.b{animation:none}.s{transition:none}}
+ul{list-style:none;padding:0;margin:12px 0}
+li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+li i{width:6px;align-self:stretch;border-radius:4px;background:hsl(var(--hue) 55% 45%)}
+li div{flex:1}li b{font-family:'Amiri',serif;font-size:17px}li small{display:block;color:var(--mute);font-size:12px}
+li button{border:0;background:var(--soft);border-radius:50%;width:26px;height:26px;cursor:pointer}
+li.empty{color:var(--mute);font-size:13px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.go{border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:6px 14px;cursor:pointer}
+.go.pri{background:#10244a;color:#fff;border-color:#10244a}
+.foot{max-width:1240px;margin:0 auto 30px;padding:0 16px;font-size:13px;color:var(--mute)}
+.foot p{background:var(--card);border:1px dashed var(--gold);border-radius:12px;padding:12px 16px}
+#toast{position:fixed;inset-inline:0;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);margin:auto;width:max-content;max-width:90%;background:#10244a;color:#fff;padding:8px 18px;border-radius:30px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+/* responsive v2 */
+:root{--r:48px}
+.hero{margin-top:calc(env(safe-area-inset-top,0px)*-1);padding:calc(34px + env(safe-area-inset-top,0px)) 20px 72px}
+.wrap{grid-template-columns:minmax(0,1fr) minmax(540px,610px);gap:22px}
+.bar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:20;box-shadow:0 8px 18px -12px #0006}
+.side{max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain;padding:16px}
+.s .t{font-size:13px;color:var(--ink)}
+.tt{min-width:500px}
+.th b{background:var(--soft);padding:6px 0;border-bottom:2px solid var(--gold)}
+.col:nth-child(even){background-color:var(--soft)}
+.b{padding:3px 6px;border:1px solid #ffffff30}
+.b strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:12.5px;line-height:1.2}
+.b.lg strong{-webkit-line-clamp:4}
+.b.sm span{display:none}
+.ag{display:none}
+.ag h4{font-size:13.5px;color:var(--gold);margin:8px 0 6px}
+.it{display:flex;flex-direction:column;gap:1px;padding:9px 12px;border-radius:12px;background:var(--soft);border-inline-start:5px solid hsl(var(--hue) 55% 45%);margin-bottom:6px}
+.it b{font-family:'Amiri',serif;font-size:19px;line-height:1.4}
+.it span{font-size:13px;color:var(--mute)}
+.dock{display:none}
+@media(max-width:999px){
+.wrap{grid-template-columns:minmax(0,1fr);margin-top:-30px}
+.side{position:static;max-height:none;overflow:visible}
+body[data-v=list] .side,body[data-v=plan] .wrap>section{display:none}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.dock{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:40;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 24px -12px #0006}
+.dock button{flex:1;border:0;border-radius:14px;padding:10px;background:var(--soft);color:var(--mute);font-weight:600;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px}
+.dock .on{background:#10244a;color:#fff}
+.dock span{background:var(--gold);color:#10244a;border-radius:20px;min-width:22px;padding:0 6px;font-size:13px}
+#toast{bottom:calc(env(safe-area-inset-bottom,0px) + 90px)}
 }
-html{scroll-behavior:smooth}
-body{
-  font-family:'Vazirmatn',system-ui,-apple-system,sans-serif;
-  background:
-    radial-gradient(1200px 700px at 85% -10%, rgba(240,198,116,.14), transparent 60%),
-    radial-gradient(1000px 600px at 8% 8%, rgba(96,165,250,.13), transparent 60%),
-    radial-gradient(900px 700px at 50% 115%, rgba(167,139,250,.13), transparent 60%),
-    #070b18;
-  color:var(--txt);
-  min-height:100vh;
-  padding:28px 20px 80px;
-  -webkit-font-smoothing:antialiased;
-}
-::selection{background:rgba(240,198,116,.3)}
-
-/* ---------- Header ---------- */
-header{
-  max-width:1420px;margin:0 auto 24px;
-  display:flex;justify-content:space-between;align-items:flex-end;
-  gap:20px;flex-wrap:wrap;
-}
-h1{font-size:27px;font-weight:800;letter-spacing:-.4px;line-height:1.3}
-h1 .g{
-  background:linear-gradient(90deg,var(--gold) 0%,#fff6dc 45%,var(--gold-2) 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-.sub{color:var(--muted);font-size:13px;margin-top:7px;font-weight:400}
-.stats{display:flex;gap:10px;flex-wrap:wrap}
-.stat{
-  background:var(--card);border:1px solid var(--line);
-  border-radius:14px;padding:9px 16px;backdrop-filter:blur(14px);
-  display:flex;flex-direction:column;gap:1px;min-width:92px;
-}
-.stat b{font-size:18px;font-weight:800;color:var(--gold);line-height:1.2}
-.stat span{font-size:10.5px;color:var(--muted);font-weight:500}
-
-/* ---------- Layout ---------- */
-.layout{
-  max-width:1420px;margin:0 auto;
-  display:grid;grid-template-columns:1fr 380px;gap:22px;align-items:start;
-}
-@media(max-width:1080px){.layout{grid-template-columns:1fr}}
-
-/* ---------- Toolbar ---------- */
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
-.tabs{
-  display:flex;background:var(--card);border:1px solid var(--line);
-  border-radius:14px;padding:4px;gap:2px;backdrop-filter:blur(14px);
-}
-.tab{
-  padding:8px 16px;border-radius:11px;font-size:13px;font-weight:600;
-  color:var(--muted);cursor:pointer;border:none;background:transparent;
-  font-family:inherit;transition:.22s ease;white-space:nowrap;
-}
-.tab:hover{color:#cbd5e8}
-.tab.active{
-  background:linear-gradient(135deg,rgba(240,198,116,.24),rgba(240,198,116,.07));
-  color:var(--gold);
-  box-shadow:inset 0 0 0 1px rgba(240,198,116,.32);
-}
-.search{
-  flex:1;min-width:190px;position:relative;
-}
-.search input{
-  width:100%;background:var(--card);border:1px solid var(--line);
-  border-radius:14px;padding:10px 40px 10px 14px;color:var(--txt);
-  font-family:inherit;font-size:13px;outline:none;transition:.22s;
-  backdrop-filter:blur(14px);
-}
-.search input::placeholder{color:#5f6c88}
-.search input:focus{border-color:rgba(240,198,116,.4);box-shadow:0 0 0 3px rgba(240,198,116,.08)}
-.search .ico{
-  position:absolute;right:14px;top:50%;transform:translateY(-50%);
-  color:#5f6c88;font-size:15px;pointer-events:none;
-}
-.btn-reset{
-  background:var(--card);border:1px solid var(--line);color:var(--muted);
-  border-radius:14px;padding:10px 16px;font-family:inherit;font-size:13px;
-  font-weight:600;cursor:pointer;transition:.22s;backdrop-filter:blur(14px);
-  white-space:nowrap;
-}
-.btn-reset:hover{color:var(--bad);border-color:rgba(248,113,113,.35);background:rgba(248,113,113,.08)}
-
-/* ---------- Course card ---------- */
-.course{
-  background:var(--card);border:1px solid var(--line);border-radius:20px;
-  padding:16px;margin-bottom:14px;backdrop-filter:blur(14px);
-  transition:.28s ease;animation:rise .45s ease backwards;
-}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.course:hover{border-color:rgba(240,198,116,.22)}
-.course.has-sel{
-  border-color:rgba(240,198,116,.42);
-  background:linear-gradient(135deg,rgba(240,198,116,.07),rgba(255,255,255,.035));
-  box-shadow:0 8px 34px -14px rgba(240,198,116,.35);
-}
-.course-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.code{
-  font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11.5px;font-weight:700;
-  padding:5px 10px;border-radius:9px;
-  background:rgba(240,198,116,.12);color:var(--gold);
-  border:1px solid rgba(240,198,116,.26);letter-spacing:.4px;white-space:nowrap;
-}
-.names{display:flex;flex-direction:column;gap:2px;flex:1;min-width:180px}
-.ar{font-size:15.5px;font-weight:700;line-height:1.4}
-.en{font-size:11.5px;color:var(--muted);direction:ltr;text-align:right;font-weight:400}
-.badge{
-  font-size:10.5px;padding:4px 10px;border-radius:8px;font-weight:700;
-  white-space:nowrap;line-height:1.4;
-}
-.badge.mand{background:rgba(96,165,250,.14);color:#93c5fd;border:1px solid rgba(96,165,250,.26)}
-.badge.opt{background:rgba(167,139,250,.14);color:#c4b5fd;border:1px solid rgba(167,139,250,.26)}
-.badge.ok{background:rgba(52,211,153,.14);color:#6ee7b7;border:1px solid rgba(52,211,153,.26)}
-.badge.lock{background:rgba(248,113,113,.12);color:#fca5a5;border:1px solid rgba(248,113,113,.24)}
-
-.cnote{
-  font-size:12px;color:#cbd5e8;background:rgba(96,165,250,.09);
-  border:1px solid rgba(96,165,250,.2);border-radius:12px;
-  padding:9px 13px;margin-bottom:12px;line-height:1.75;
-}
-.cnote.warn{background:rgba(251,191,36,.09);border-color:rgba(251,191,36,.24);color:#fde68a}
-.cnote.warn b{color:#fbbf24}
-
-/* ---------- Section rows ---------- */
-.sec{
-  display:grid;
-  grid-template-columns:74px minmax(150px,1.5fr) 108px minmax(120px,1fr) 128px 96px;
-  gap:12px;align-items:center;
-  padding:11px 13px;border-radius:15px;
-  background:var(--card-2);border:1px solid rgba(255,255,255,.055);
-  margin-bottom:8px;transition:.24s ease;position:relative;overflow:hidden;
-}
-.sec:last-child{margin-bottom:0}
-.sec::before{
-  content:'';position:absolute;right:0;top:0;bottom:0;width:3px;
-  background:transparent;transition:.24s;
-}
-.sec:hover{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.11)}
-.sec.selected{
-  background:linear-gradient(90deg,rgba(240,198,116,.13),rgba(240,198,116,.03));
-  border-color:rgba(240,198,116,.4);
-}
-.sec.selected::before{background:linear-gradient(180deg,var(--gold),var(--gold-2))}
-.sec.dead{opacity:.45;filter:grayscale(.5)}
-.sec.conflict{border-color:rgba(248,113,113,.45);background:rgba(248,113,113,.07)}
-
-.sec-num{
-  font-family:ui-monospace,monospace;font-size:11.5px;font-weight:700;
-  color:#8fa0bd;direction:ltr;text-align:center;
-  background:rgba(255,255,255,.05);border-radius:8px;padding:5px 4px;
-}
-.sec.selected .sec-num{color:var(--gold);background:rgba(240,198,116,.14)}
-
-.days{display:flex;flex-wrap:wrap;gap:4px}
-.daypill{
-  font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:7px;
-  line-height:1.5;white-space:nowrap;
-}
-.daypill.d-sh{background:rgba(244,114,182,.15);color:#f9a8d4}
-.daypill.d-1{background:rgba(96,165,250,.15);color:#93c5fd}
-.daypill.d-2{background:rgba(52,211,153,.15);color:#6ee7b7}
-.daypill.d-3{background:rgba(251,191,36,.15);color:#fcd34d}
-.daypill.d-4{background:rgba(167,139,250,.15);color:#c4b5fd}
-.daypill.d-5{background:rgba(34,211,238,.15);color:#67e8f9}
-.daypill.none{background:rgba(255,255,255,.06);color:#7e8cab}
-
-.time{
-  font-size:12px;font-weight:600;direction:ltr;text-align:center;
-  color:#b9c6de;font-family:ui-monospace,monospace;letter-spacing:-.2px;
-  white-space:nowrap;
-}
-.inst{font-size:12px;color:#9fadc8;line-height:1.5;overflow:hidden;text-overflow:ellipsis}
-.inst.na{color:#5f6c88;font-style:italic}
-
-/* seats */
-.seats{display:flex;flex-direction:column;gap:5px}
-.seat-bar{
-  height:5px;border-radius:99px;background:rgba(255,255,255,.08);
-  overflow:hidden;position:relative;
-}
-.seat-bar i{
-  display:block;height:100%;border-radius:99px;
-  transition:width .5s cubic-bezier(.4,0,.2,1);
-  background:linear-gradient(90deg,#34d399,#10b981);
-}
-.seat-bar i.warn{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
-.seat-bar i.bad{background:linear-gradient(90deg,#f87171,#ef4444)}
-.seat-txt{
-  font-size:10.5px;color:#8b9ab5;direction:ltr;text-align:center;
-  font-family:ui-monospace,monospace;font-weight:600;
-}
-.seat-txt b{color:#c9d5e9}
-
-/* add button */
-.add{
-  width:100%;padding:8px 6px;border-radius:11px;font-family:inherit;
-  font-size:12px;font-weight:700;cursor:pointer;transition:.22s ease;
-  border:1px solid rgba(240,198,116,.35);
-  background:linear-gradient(135deg,rgba(240,198,116,.2),rgba(240,198,116,.06));
-  color:var(--gold);white-space:nowrap;
-}
-.add:hover:not(:disabled){
-  background:linear-gradient(135deg,rgba(240,198,116,.34),rgba(240,198,116,.14));
-  transform:translateY(-1px);box-shadow:0 6px 18px -8px rgba(240,198,116,.6);
-}
-.add:active:not(:disabled){transform:translateY(0)}
-.add.on{
-  background:linear-gradient(135deg,rgba(52,211,153,.24),rgba(52,211,153,.08));
-  border-color:rgba(52,211,153,.45);color:#6ee7b7;
-}
-.add.on:hover{background:linear-gradient(135deg,rgba(248,113,113,.24),rgba(248,113,113,.08));border-color:rgba(248,113,113,.45);color:#fca5a5}
-.add:disabled{
-  cursor:not-allowed;opacity:.55;color:#71809c;
-  border-color:rgba(255,255,255,.1);background:rgba(255,255,255,.04);
-}
-
-/* ---------- Sidebar ---------- */
-aside{position:sticky;top:24px}
-.panel{
-  background:var(--card);border:1px solid var(--line);border-radius:20px;
-  padding:18px;backdrop-filter:blur(14px);
-  box-shadow:0 20px 50px -30px rgba(0,0,0,.9);
-}
-.panel + .panel{margin-top:16px}
-.panel-title{
-  font-size:14px;font-weight:800;margin-bottom:14px;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-.panel-title .cnt{
-  font-size:11px;font-weight:700;color:var(--gold);
-  background:rgba(240,198,116,.14);padding:3px 10px;border-radius:8px;
-  border:1px solid rgba(240,198,116,.24);
-}
-.empty{
-  text-align:center;padding:28px 10px;color:#5f6c88;font-size:12.5px;
-  line-height:1.9;
-}
-.empty .big{font-size:30px;display:block;margin-bottom:8px;opacity:.6}
-
-.daygroup{margin-bottom:14px}
-.daylabel{
-  font-size:11px;font-weight:800;color:var(--gold);
-  padding:0 2px 6px;display:flex;align-items:center;gap:7px;
-}
-.daylabel::after{
-  content:'';flex:1;height:1px;
-  background:linear-gradient(90deg,rgba(240,198,116,.3),transparent);
-}
-.selitem{
-  display:flex;align-items:center;gap:9px;
-  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);
-  border-radius:12px;padding:9px 11px;margin-bottom:6px;
-  transition:.22s;animation:rise .3s ease backwards;
-}
-.selitem:hover{border-color:rgba(240,198,116,.3)}
-.selitem .dot{
-  width:7px;height:7px;border-radius:99px;background:var(--gold);flex-shrink:0;
-  box-shadow:0 0 8px rgba(240,198,116,.7);
-}
-.selitem .info{flex:1;min-width:0}
-.selitem .t1{
-  font-size:12.5px;font-weight:700;line-height:1.4;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.selitem .t2{
-  font-size:10.5px;color:var(--muted);direction:ltr;text-align:right;
-  font-family:ui-monospace,monospace;margin-top:2px;
-}
-.rm{
-  background:transparent;border:none;color:#6b7a96;cursor:pointer;
-  font-size:16px;line-height:1;padding:4px 6px;border-radius:8px;
-  transition:.2s;font-family:inherit;flex-shrink:0;
-}
-.rm:hover{color:var(--bad);background:rgba(248,113,113,.13)}
-
-.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:4px}
-.legend span{font-size:11px;color:#8b9ab5;display:flex;align-items:center;gap:6px}
-.legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
-
-/* ---------- Toast ---------- */
-.toast{
-  position:fixed;bottom:26px;left:50%;transform:translate(-50%,120%);
-  background:rgba(20,26,45,.96);border:1px solid rgba(248,113,113,.4);
-  color:#fca5a5;padding:13px 22px;border-radius:14px;font-size:13px;
-  font-weight:600;z-index:999;transition:.35s cubic-bezier(.4,0,.2,1);
-  backdrop-filter:blur(18px);max-width:min(92vw,520px);text-align:center;
-  box-shadow:0 20px 50px -20px rgba(0,0,0,.95);line-height:1.7;
-}
-.toast.show{transform:translate(-50%,0)}
-.toast.ok{border-color:rgba(52,211,153,.45);color:#6ee7b7}
-
-/* ---------- Responsive ---------- */
-@media(max-width:860px){
-  body{padding:18px 14px 70px}
-  h1{font-size:21px}
-  .sec{
-    grid-template-columns:1fr 1fr;gap:10px;
-    padding:13px;row-gap:11px;
-  }
-  .sec-num{grid-column:span 2;width:fit-content;padding:5px 14px}
-  .days{grid-column:span 2}
-  .time{text-align:right;justify-self:start}
-  .seats{grid-column:span 1}
-  .add{grid-column:span 2;padding:10px}
-  .inst{grid-column:span 1;text-align:left}
+@media(max-width:699px){
+.scroll{display:none}
+.ag{display:block}
+.hero{padding-bottom:64px}
+.stats div{min-width:0;padding:6px 14px}
+.stats b{font-size:22px}
+.c{padding:12px}
+.c h3{font-size:22px}
+.secs{grid-template-columns:1fr}
+.bar{padding:8px}
+.bar input[type=search]{flex:1 1 100%;order:3}
 }
 </style>
 </head>
-<body>
-
-<header>
-  <div>
-    <h1>برنامه‌ریز <span class="g">انتخاب واحد</span></h1>
-    <div class="sub">پردیس مردانه — دروس اجباری و اختیاری با سکشن‌های باز</div>
-  </div>
-  <div class="stats">
-    <div class="stat"><b id="stCourses">۰</b><span>درس</span></div>
-    <div class="stat"><b id="stSections">۰</b><span>سکشن باز</span></div>
-    <div class="stat"><b id="stSelected">۰</b><span>انتخاب‌شده</span></div>
-  </div>
+<body data-v="list">
+<header class="hero">
+<small>سکشن‌های باز پردیس مردانه</small>
+<h1>برنامه‌ریز مضامین</h1>
+<p class="ar">اختر مساقاتك وابنِ جدولك الأسبوعي</p>
+<div class="stats"><div><b id="n">0</b>مضمون انتخاب‌شده</div><div><b id="h">0</b>ساعت کلاس در هفته</div></div>
 </header>
-
-<div class="layout">
-  <!-- ============ MAIN ============ -->
-  <main>
-    <div class="toolbar">
-      <div class="tabs">
-        <button class="tab active" data-filter="all">همه</button>
-        <button class="tab" data-filter="mandatory">اجباری</button>
-        <button class="tab" data-filter="optional">اختیاری</button>
-      </div>
-      <div class="search">
-        <input id="q" type="text" placeholder="جستجو: کد درس، نام عربی یا انگلیسی، استاد…">
-        <span class="ico">🔍</span>
-      </div>
-      <button class="btn-reset" id="reset">پاک کردن همه</button>
-    </div>
-
-    <div id="courseList"></div>
-  </main>
-
-  <!-- ============ SIDEBAR ============ -->
-  <aside>
-    <div class="panel">
-      <div class="panel-title">
-        <span>🗓 دروس انتخاب‌شده</span>
-        <span class="cnt" id="selCount">۰</span>
-      </div>
-      <div id="selList"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-title"><span>راهنما</span></div>
-      <div class="legend">
-        <span><i style="background:#34d399"></i> ظرفیت مناسب</span>
-        <span><i style="background:#fbbf24"></i> نزدیک به تکمیل</span>
-        <span><i style="background:#f87171"></i> تکمیل شده</span>
-        <span><i style="background:#f0c674"></i> انتخاب‌شده</span>
-      </div>
-      <div style="font-size:11.5px;color:#7e8cab;line-height:2;margin-top:12px">
-        هنگام افزودن، تداخل زمانی با دروس دیگر بررسی می‌شود.
-        سکشن‌های تکمیل یا غیرفعال قابل انتخاب نیستند.
-      </div>
-    </div>
-  </aside>
+<main class="wrap">
+<section>
+<div class="bar">
+<div class="tabs" id="tabs"><button data-t="all" class="on">همه</button><button data-t="m">اجباری</button><button data-t="e">اختیاری</button></div>
+<input type="search" id="q" placeholder="جستجوی نام یا کد درس" aria-label="جستجو">
+<label><input type="checkbox" id="hf">پنهان کردن سکشن‌های پر</label>
 </div>
-
-<div class="toast" id="toast"></div>
-
+<div id="list"></div>
+</section>
+<aside class="side">
+<h2>جدول هفتگی</h2>
+<div class="scroll"><div class="tt"><div class="th" id="th"></div><div class="tb" id="tb"></div></div></div>
+<div class="ag" id="ag"></div>
+<ul id="sel"></ul>
+<div class="acts"><button class="go pri" id="cp">کپی شماره سکشن‌ها</button><button class="go" id="rs">پاک کردن همه</button></div>
+</aside>
+</main>
+<div class="foot"><p>پیش‌نیاز LAWC 401 (گذراندن Law 105 یا Law 206 با حداقل D) با نمره C+ در LAWC 105 برآورده شده است. پیش‌نیاز بقیه درس‌ها هنوز بررسی نشده؛ پیش از ثبت نهایی آن‌ها را کنترل کنید. ظرفیت‌ها مربوط به زمان بررسی است و ممکن است تغییر کرده باشد.</p></div>
+<nav class="dock" aria-label="نمایش"><button data-v="list" class="on">مضامین</button><button data-v="plan">جدول هفتگی<span id="dn">0</span></button></nav>
+<div id="toast" role="status"></div>
 <script>
-/* =========================================================
-   داده‌ها
-   ========================================================= */
-const DAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه'];
-const DAY_CLASS = {'شنبه':'d-sh','یکشنبه':'d-1','دوشنبه':'d-2','سه‌شنبه':'d-3','چهارشنبه':'d-4','پنجشنبه':'d-5'};
-
-const courses = [
-  /* ---------- اجباری ---------- */
-  {
-    code:'LAWC 201', ar:'قانون العقوبات', en:'Criminal Law', type:'mandatory',
-    sections:[
-      {id:'20607', days:['دوشنبه','چهارشنبه'], start:'11:00', end:'12:15', inst:'Mohamoud Elwalid', taken:22, cap:30},
-      {id:'20609', days:['یکشنبه','سه‌شنبه'], start:'15:30', end:'16:45', inst:'Awadalla Ibrahim', taken:15, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 205', ar:'قانون الشركات والإفلاس', en:'Corporate Law & Bankruptcy', type:'mandatory',
-    sections:[
-      {id:'20619', days:['دوشنبه','چهارشنبه'], start:'12:30', end:'13:45', inst:'Alghwairy Abdullah', taken:21, cap:30},
-      {id:'20620', days:['یکشنبه','سه‌شنبه'], start:'18:30', end:'19:45', inst:'Elhaj Osman', taken:9, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 305', ar:'الحوكمة', en:'Governance', type:'mandatory',
-    sections:[
-      {id:'20451', days:['یکشنبه','سه‌شنبه'], start:'18:30', end:'19:45', inst:'Nawfal Dabbagh Firas', taken:24, cap:30},
-      {id:'20479', days:['پنجشنبه'], start:'13:00', end:'15:50', inst:'Awad Albander Bader', taken:22, cap:30},
-      {id:'20486', days:['یکشنبه','سه‌شنبه','پنجشنبه'], start:'9:00', end:'9:50', inst:'Ahmed Majeed Alaa', taken:29, cap:30},
-      {id:'20497', days:['دوشنبه','چهارشنبه'], start:'18:30', end:'19:45', inst:'Mohammed Nuha', taken:18, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 306', ar:'القانون الدولي الخاص', en:'Private International Law', type:'mandatory',
-    sections:[
-      {id:'20487', days:['یکشنبه','سه‌شنبه'], start:'17:00', end:'18:15', inst:'Al Otoum Naeem', taken:24, cap:30},
-      {id:'20498', days:['دوشنبه','چهارشنبه'], start:'9:30', end:'10:45', inst:'Kjoor Amir', taken:14, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 307', ar:'الإجراءات المدنية والتجارية', en:'Civil & Commercial Procedures', type:'mandatory',
-    sections:[
-      {id:'20488', days:['یکشنبه','سه‌شنبه'], start:'15:30', end:'16:45', inst:'Ragab Yasser', taken:19, cap:30},
-      {id:'20499', days:['دوشنبه','چهارشنبه'], start:'12:30', end:'13:45', inst:'al masri Bouchra', taken:25, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 401', ar:'الأوراق التجارية', en:'Commercial Papers', type:'mandatory',
-    note:'✅ پیش‌نیاز تأمین است: گذراندن LAWC 105 یا LAWC 206 با حداقل نمره D — با C+ در LAWC 105 برآورده شده.',
-    sections:[
-      {id:'20490', days:['یکشنبه','سه‌شنبه'], start:'15:30', end:'16:45', inst:'al abdin sharar Zain', taken:19, cap:30},
-      {id:'20501', days:['دوشنبه','چهارشنبه'], start:'9:30', end:'10:45', inst:'Zaineddin Salah', taken:23, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 402', ar:'القانون البحري والجوي', en:'Maritime and Aviation Law', type:'mandatory',
-    sections:[
-      {id:'20491', days:['یکشنبه','سه‌شنبه'], start:'14:00', end:'15:15', inst:'Kjoor Amir', taken:18, cap:30},
-      {id:'20502', days:['دوشنبه','چهارشنبه'], start:'11:00', end:'12:15', inst:'Kjoor Amir', taken:22, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 403', ar:'الصياغة التشريعية', en:'Legislative Drafting', type:'mandatory',
-    sections:[
-      {id:'20492', days:['یکشنبه','سه‌شنبه'], start:'18:30', end:'19:45', inst:'Braham Maroua', taken:27, cap:30},
-      {id:'20503', days:['دوشنبه','چهارشنبه'], start:'12:30', end:'13:45', inst:'M S Khwaira Bahaaeddin', taken:25, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 404', ar:'صياغة العقود', en:'Contract Drafting', type:'mandatory',
-    sections:[
-      {id:'20636', days:['پنجشنبه'], start:'17:00', end:'19:50', inst:'Ragab Yasser', taken:10, cap:30},
-      {id:'20662', days:['دوشنبه','چهارشنبه'], start:'12:30', end:'13:45', inst:'Jrad Ahmed', taken:22, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 405', ar:'الحقوق العينية', en:'Real Rights', type:'mandatory',
-    sections:[
-      {id:'20655', days:['یکشنبه','سه‌شنبه'], start:'18:30', end:'19:45', inst:'Mohammad Abed Alkarim Abughazleh Ali', taken:17, cap:30},
-      {id:'20663', days:['دوشنبه','چهارشنبه'], start:'9:30', end:'10:45', inst:'Jrad Ahmed', taken:26, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 499', ar:'التدريب الميداني', en:'Internship', type:'mandatory',
-    note:'⚠️ این درس شرط ۷۵ ساعت کارورزی دارد و شما فعلاً ۶۰ ساعت دارید — هنوز واجد شرایط نیستید.',
-    sections:[
-      {id:'20630', days:[], start:null, end:null, inst:'Alkubaisy Ali', taken:36, cap:45,
-       disabled:true, lock:'۷۵ ساعت لازم است (شما: ۶۰ ساعت)'}
-    ]
-  },
-  {
-    code:'UNIV 201', ar:'القيادة وريادة الأعمال والابتكار', en:'Leadership, Entrepreneurship & Innovation', type:'mandatory',
-    sections:[
-      {id:'20756', days:['دوشنبه','چهارشنبه'], start:'17:00', end:'18:15', inst:'استاد نامشخص', taken:20, cap:30},
-      {id:'20864', days:['دوشنبه','چهارشنبه'], start:'18:30', end:'19:45', inst:'Alhadeed Lara', taken:27, cap:30},
-      {id:'20865', days:['دوشنبه','چهارشنبه'], start:'17:00', end:'18:15', inst:'Alhadeed Lara', taken:26, cap:30},
-      {id:'20866', days:['یکشنبه','سه‌شنبه','پنجشنبه'], start:'11:00', end:'11:50', inst:'Hussni Iman', taken:27, cap:30},
-      {id:'20867', days:['یکشنبه','سه‌شنبه','پنجشنبه'], start:'10:00', end:'10:50', inst:'Hussni Iman', taken:25, cap:30},
-      {id:'20868', days:['یکشنبه','سه‌شنبه','پنجشنبه'], start:'12:00', end:'12:50', inst:'استاد نامشخص', taken:29, cap:30},
-      {id:'20869', days:['یکشنبه','سه‌شنبه'], start:'14:00', end:'15:15', inst:'استاد نامشخص', taken:30, cap:30},
-      {id:'20870', days:['یکشنبه','سه‌شنبه'], start:'15:30', end:'16:45', inst:'استاد نامشخص', taken:25, cap:30},
-      {id:'20871', days:['یکشنبه','سه‌شنبه'], start:'17:00', end:'18:15', inst:'استاد نامشخص', taken:28, cap:30}
-    ]
-  },
-  {
-    code:'HIST 103', ar:'تاريخ قطر', en:'History of Qatar', type:'mandatory',
-    sections:[
-      {id:'20579', days:['یکشنبه','سه‌شنبه'], start:'14:00', end:'15:15', inst:'Daffar Fatimah', taken:27, cap:30},
-      {id:'20582', days:['یکشنبه','سه‌شنبه'], start:'15:30', end:'16:45', inst:'استاد نامشخص', taken:25, cap:30},
-      {id:'20598', days:['یکشنبه','سه‌شنبه','پنجشنبه'], start:'12:00', end:'12:50', inst:'Daffar Fatimah', taken:27, cap:30},
-      {id:'20602', days:['دوشنبه','چهارشنبه'], start:'11:00', end:'12:15', inst:'استاد نامشخص', taken:26, cap:30},
-      {id:'20606', days:['دوشنبه','چهارشنبه'], start:'17:00', end:'18:15', inst:'استاد نامشخص', taken:27, cap:30},
-      {id:'20608', days:['دوشنبه','چهارشنبه'], start:'12:30', end:'13:45', inst:'استاد نامشخص', taken:30, cap:30},
-      {id:'20611', days:['دوشنبه','چهارشنبه'], start:'18:30', end:'19:45', inst:'استاد نامشخص', taken:30, cap:30},
-      {id:'20614', days:['پنجشنبه'], start:'9:00', end:'11:50', inst:'استاد نامشخص', taken:26, cap:30},
-      {id:'20618', days:['شنبه'], start:'9:00', end:'11:50', inst:'استاد نامشخص', taken:29, cap:30},
-      {id:'20621', days:['شنبه'], start:'13:00', end:'15:50', inst:'استاد نامشخص', taken:29, cap:30},
-      {id:'20622', days:['شنبه'], start:'9:00', end:'11:50', inst:'Alyazidi Wafaa', taken:29, cap:30},
-      {id:'20623', days:['پنجشنبه'], start:'9:00', end:'11:50', inst:'Alyazidi Wafaa', taken:24, cap:30},
-      {id:'20749', days:['یکشنبه','سه‌شنبه','پنجشنبه'], start:'11:00', end:'11:50', inst:'استاد نامشخص', taken:30, cap:30}
-    ]
-  },
-  {
-    code:'ENGL 101', ar:'اللغة الإنجليزية (1)', en:'English I', type:'mandatory',
-    sections:[
-      {id:'20445', days:['یکشنبه','سه‌شنبه'], start:'14:00', end:'15:15', inst:'استاد نامشخص', taken:15, cap:30},
-      {id:'20447', days:['یکشنبه','سه‌شنبه','پنجشنبه'], start:'11:00', end:'11:50', inst:'استاد نامشخص', taken:26, cap:30},
-      {id:'20535', days:['یکشنبه','سه‌شنبه'], start:'15:30', end:'16:45', inst:'استاد نامشخص', taken:28, cap:30},
-      {id:'20544', days:['دوشنبه','چهارشنبه'], start:'15:30', end:'16:45', inst:'Abu Alsallal Marwan', taken:26, cap:30},
-      {id:'20545', days:['دوشنبه','چهارشنبه'], start:'11:00', end:'12:15', inst:'Kharouch Anas', taken:29, cap:30},
-      {id:'20546', days:['دوشنبه','چهارشنبه'], start:'12:30', end:'13:45', inst:'استاد نامشخص', taken:29, cap:30},
-      {id:'20547', days:['دوشنبه','چهارشنبه'], start:'17:00', end:'18:15', inst:'Abu Alsallal Marwan', taken:30, cap:30},
-      {id:'20548', days:['دوشنبه','چهارشنبه'], start:'18:30', end:'19:45', inst:'Abu Alsallal Marwan', taken:27, cap:30}
-    ]
-  },
-
-  /* ---------- اختیاری ---------- */
-  {
-    code:'LAWC 209', ar:'قانون الاستثمار', en:'Investment Law', type:'optional',
-    sections:[
-      {id:'20478', days:['پنجشنبه'], start:'17:00', end:'19:50', inst:'Alamoush Safa', taken:23, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 308', ar:'قانون البيئة وتغير المناخ', en:'Environmental Law & Climate Change', type:'optional',
-    sections:[
-      {id:'20489', days:['یکشنبه','سه‌شنبه'], start:'17:00', end:'18:15', inst:'Souissi Amal', taken:25, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 310', ar:'المنازعات الإدارية', en:'Administrative Disputes', type:'optional',
-    sections:[
-      {id:'20480', days:['شنبه'], start:'9:00', end:'11:50', inst:'Lamchichi Anas', taken:28, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 311', ar:'مهنة القضاء والمحاماة', en:'Judicial & Legal Profession', type:'optional',
-    sections:[
-      {id:'20500', days:['دوشنبه','چهارشنبه'], start:'9:30', end:'10:45', inst:'Yaacoub Salim', taken:25, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 410', ar:'الوسائل البديلة لتسوية المنازعات', en:'Alternative Dispute Resolution', type:'optional',
-    sections:[
-      {id:'20637', days:['پنجشنبه'], start:'9:00', end:'11:50', inst:'Awad Hamad Albander Bader', taken:24, cap:30}
-    ]
-  },
-  {
-    code:'LAWC 412', ar:'المحكمة الصورية', en:'Moot Court', type:'optional',
-    note:'🚫 این درس در پردیس مردانه سکشن باز ندارد — تنها یک سکشن در پردیس زنانه دیده شد (20678، شنبه ۹:۰۰–۱۱:۵۰، Mattar Ahmed، ۱۹/۴۵).',
-    sections:[]
-  }
+const $=s=>document.querySelector(s),tm=h=>{const[a,b]=h.split(':');return a*60+ +b};
+const DN={S:'شنبه',U:'یکشنبه',M:'دوشنبه',T:'سه‌شنبه',W:'چهارشنبه',R:'پنجشنبه'},DO='SUMTWR',R=48;
+const raw=[
+['LAWC 201','القانون الجنائي','Criminal Law','m',['20607|MW|11:00-12:15|22/30|Mohamoud Elwalid','20609|UT|15:30-16:45|15/30|Awadalla Ibrahim']],
+['LAWC 205','قانون الشركات والإفلاس','Corporate Law & Bankruptcy','m',['20619|MW|12:30-13:45|21/30|Alghwairy Abdullah','20620|UT|18:30-19:45|9/30|Elhaj Osman']],
+['LAWC 305','الحوكمة','Governance','m',['20451|UT|18:30-19:45|24/30|Nawfal Dabbagh Firas','20479|R|13:00-15:50|22/30|Awad Albander Bader','20486|UTR|9:00-9:50|29/30|Ahmed Majeed Alaa','20497|MW|18:30-19:45|18/30|Mohammed Nuha']],
+['LAWC 306','القانون الدولي الخاص','Private International Law','m',['20487|UT|17:00-18:15|24/30|Al Otoum Naeem','20498|MW|9:30-10:45|14/30|Kjoor Amir']],
+['LAWC 307','الإجراءات المدنية والتجارية','Civil & Commercial Procedures','m',['20488|UT|15:30-16:45|19/30|Ragab Yasser','20499|MW|12:30-13:45|25/30|al masri Bouchra']],
+['LAWC 401','الأوراق التجارية','Commercial Papers','m',['20490|UT|15:30-16:45|19/30|al abdin sharar Zain','20501|MW|9:30-10:45|23/30|Zaineddin Salah']],
+['LAWC 402','القانون البحري والجوي','Maritime and Aviation Law','m',['20491|UT|14:00-15:15|18/30|Kjoor Amir','20502|MW|11:00-12:15|22/30|Kjoor Amir']],
+['LAWC 403','الصياغة التشريعية','Legislative Drafting','m',['20492|UT|18:30-19:45|27/30|Braham Maroua','20503|MW|12:30-13:45|25/30|M S Khwaira Bahaaeddin']],
+['LAWC 404','صياغة العقود','Contract Drafting','m',['20636|R|17:00-19:50|10/30|Ragab Yasser','20662|MW|12:30-13:45|22/30|Jrad Ahmed']],
+['LAWC 405','الحقوق العينية','Real Rights','m',['20655|UT|18:30-19:45|17/30|Mohammad Abed Alkarim Abughazleh Ali','20663|MW|9:30-10:45|26/30|Jrad Ahmed']],
+['LAWC 499','التدريب الميداني','Internship','m',[],'شرط ۷۵ ساعت گذرانده‌شده دارد و شما فعلاً ۶۰ ساعت دارید، پس هنوز واجد شرایط نیستید. سکشن 20630 (Alkubaisy Ali، ظرفیت 36/45) بدون ساعت کلاس است.'],
+['UNIV 201','القيادة وريادة الأعمال والابتكار','Leadership, Entrepreneurship & Innovation','m',['20756|MW|17:00-18:15|20/30|','20864|MW|18:30-19:45|27/30|Alhadeed Lara','20865|MW|17:00-18:15|26/30|Alhadeed Lara','20866|UTR|11:00-11:50|27/30|Hussni Iman','20867|UTR|10:00-10:50|25/30|Hussni Iman','20868|UTR|12:00-12:50|29/30|','20869|UT|14:00-15:15|30/30|','20870|UT|15:30-16:45|25/30|','20871|UT|17:00-18:15|28/30|']],
+['HIST 103','تاريخ قطر','History of Qatar','m',['20579|UT|14:00-15:15|27/30|Daffar Fatimah','20582|UT|15:30-16:45|25/30|','20598|UTR|12:00-12:50|27/30|Daffar Fatimah','20602|MW|11:00-12:15|26/30|','20606|MW|17:00-18:15|27/30|','20608|MW|12:30-13:45|30/30||x','20611|MW|18:30-19:45|30/30|','20614|R|9:00-11:50|26/30|','20618|S|9:00-11:50|29/30|','20621|S|13:00-15:50|29/30|','20622|S|9:00-11:50|29/30|Alyazidi Wafaa','20623|R|9:00-11:50|24/30|Alyazidi Wafaa','20749|UTR|11:00-11:50|30/30|']],
+['ENGL 101','اللغة الإنجليزية (١)','English I','m',['20445|UT|14:00-15:15|15/30|','20447|UTR|11:00-11:50|26/30|','20535|UT|15:30-16:45|28/30|','20544|MW|15:30-16:45|26/30|Abu Alsallal Marwan','20545|MW|11:00-12:15|29/30|Kharouch Anas','20546|MW|12:30-13:45|29/30|','20547|MW|17:00-18:15|30/30|Abu Alsallal Marwan','20548|MW|18:30-19:45|27/30|Abu Alsallal Marwan']],
+['LAWC 209','قانون الاستثمار','Investment Law','e',['20478|R|17:00-19:50|23/30|Alamoush Safa']],
+['LAWC 308','قانون البيئة وتغيّر المناخ','Environmental Law & Climate Change','e',['20489|UT|17:00-18:15|25/30|Souissi Amal']],
+['LAWC 310','المنازعات الإدارية','Administrative Disputes','e',['20480|S|9:00-11:50|28/30|Lamchichi Anas']],
+['LAWC 311','المهن القضائية والقانونية','Judicial & Legal Profession','e',['20500|MW|9:30-10:45|25/30|Yaacoub Salim']],
+['LAWC 410','التسوية البديلة للمنازعات','Alternative Dispute Resolution','e',['20637|R|9:00-11:50|24/30|Awad Hamad Albander Bader']],
+['LAWC 412','المحاكمة الصورية','Moot Court','e',[],'در پردیس مردانه سکشن ندارد. فقط یک سکشن پردیس زنانه دیده شد: 20678، شنبه 9:00–11:50، Mattar Ahmed، ظرفیت 19/45.']
 ];
-
-/* =========================================================
-   ابزارها
-   ========================================================= */
-const toMin = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
-const faNum = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-const fmt = t => t.replace(':00',':00').replace(/^(\d):/, '۰$1:');
-
-function sectionConflicts(a, b){
-  if(!a.days || !a.days.length || !b.days || !b.days.length) return false;
-  const as = toMin(a.start), ae = toMin(a.end);
-  const bs = toMin(b.start), be = toMin(b.end);
-  if(!(as < be && bs < ae)) return false;
-  return a.days.some(d => b.days.includes(d));
-}
-
-/* =========================================================
-   وضعیت
-   ========================================================= */
-let selected = {};          // courseCode -> sectionId
-let filter = 'all';
-let query = '';
-
-const allSections = () => courses.flatMap(c => c.sections.map(s => ({c, s})));
-const getSec = (course, id) => course.sections.find(s => s.id === id);
-const selectedItems = () =>
-  courses.filter(c => selected[c.code]).map(c => ({c, s: getSec(c, selected[c.code])}));
-
-function conflictsFor(courseCode, sec){
-  const out = [];
-  for(const c of courses){
-    if(c.code === courseCode) continue;
-    if(!selected[c.code]) continue;
-    const s = getSec(c, selected[c.code]);
-    if(sectionConflicts(sec, s)) out.push({c, s});
-  }
-  return out;
-}
-
-/* =========================================================
-   رندر
-   ========================================================= */
-function seatPct(s){ return Math.min(100, Math.round(s.taken / s.cap * 100)); }
-function seatClass(s){ const p = seatPct(s); return p >= 100 ? 'bad' : p >= 85 ? 'warn' : ''; }
-
-function renderCourses(){
-  const box = document.getElementById('courseList');
-  const q = query.trim().toLowerCase();
-
-  const list = courses.filter(c => {
-    if(filter !== 'all' && c.type !== filter) return false;
-    if(!q) return true;
-    const hay = [c.code, c.ar, c.en, ...c.sections.map(s => s.inst)].join(' ').toLowerCase();
-    return hay.includes(q);
-  });
-
-  if(!list.length){
-    box.innerHTML = `<div class="panel"><div class="empty"><span class="big">🔍</span>درسی با این مشخصات پیدا نشد.</div></div>`;
-    return;
-  }
-
-  box.innerHTML = list.map((c, idx) => {
-    const selId = selected[c.code];
-    const isSel = !!selId;
-
-    const noteHtml = c.note ? `<div class="cnote ${c.note.startsWith('⚠') ? 'warn' : ''}">${c.note}</div>` : '';
-
-    let secHtml = '';
-    if(!c.sections.length){
-      secHtml = `<div style="font-size:12px;color:#71809c;text-align:center;padding:14px;background:rgba(255,255,255,.025);border-radius:14px;border:1px dashed rgba(255,255,255,.1)">
-        سکشن بازی برای این درس در پردیس مردانه موجود نیست
-      </div>`;
-    } else {
-      secHtml = c.sections.map(s => {
-        const isSelS = selId === s.id;
-        const full = s.taken >= s.cap;
-        const dead = s.disabled || full;
-        const conf = !isSelS && !dead ? conflictsFor(c.code, s) : [];
-        const hasConf = conf.length > 0;
-
-        const daysHtml = (s.days && s.days.length)
-          ? s.days.map(d => `<span class="daypill ${DAY_CLASS[d]}">${d}</span>`).join('')
-          : `<span class="daypill none">بدون زمان کلاس</span>`;
-
-        const timeHtml = s.start ? `${faNum(s.start)}–${faNum(s.end)}` : '—';
-
-        const instHtml = s.inst === 'استاد نامشخص'
-          ? `<span class="inst na">استاد نامشخص</span>`
-          : `<span class="inst" dir="ltr" style="text-align:right;display:block">${s.inst}</span>`;
-
-        let btnLabel, btnClass = 'add', disabled = dead;
-        if(s.disabled){ btnLabel = 'غیرفعال'; }
-        else if(full){ btnLabel = 'تکمیل'; }
-        else if(isSelS){ btnLabel = '✓ حذف'; btnClass = 'add on'; }
-        else { btnLabel = '+ افزودن'; }
-
-        const lockText = s.disabled && s.lock ? s.lock : '';
-        const confText = hasConf ? `تداخل با ${faNum(conf.length)} درس` : '';
-
-        return `
-          <div class="sec ${isSelS ? 'selected' : ''} ${dead ? 'dead' : ''} ${hasConf ? 'conflict' : ''}">
-            <div class="sec-num">${s.id}</div>
-            <div class="days">${daysHtml}</div>
-            <div class="time">${timeHtml}</div>
-            <div>${instHtml}</div>
-            <div class="seats">
-              <div class="seat-bar"><i class="${seatClass(s)}" style="width:${seatPct(s)}%"></i></div>
-              <div class="seat-txt"><b>${faNum(s.taken)}</b>/${faNum(s.cap)}</div>
-            </div>
-            <button class="${btnClass}" data-course="${c.code}" data-sec="${s.id}"
-                    ${disabled ? 'disabled' : ''}
-                    title="${lockText || confText || ''}">${btnLabel}</button>
-          </div>`;
-      }).join('');
-    }
-
-    return `
-      <div class="course ${isSel ? 'has-sel' : ''}" style="animation-delay:${Math.min(idx*35,300)}ms">
-        <div class="course-head">
-          <span class="code" dir="ltr">${c.code}</span>
-          <div class="names">
-            <div class="ar">${c.ar}</div>
-            <div class="en">${c.en}</div>
-          </div>
-          <span class="badge ${c.type === 'mandatory' ? 'mand' : 'opt'}">
-            ${c.type === 'mandatory' ? 'اجباری' : 'اختیاری'}
-          </span>
-          ${c.code === 'LAWC 401' ? '<span class="badge ok">پیش‌نیاز ✓</span>' : ''}
-          ${c.code === 'LAWC 499' ? '<span class="badge lock">شرط ۷۵ ساعت</span>' : ''}
-          ${isSel ? `<span class="badge ok">سکشن ${faNum(selId)}</span>` : ''}
-        </div>
-        ${noteHtml}
-        ${secHtml}
-      </div>`;
-  }).join('');
-}
-
-function renderSidebar(){
-  const items = selectedItems();
-  const box = document.getElementById('selList');
-  document.getElementById('selCount').textContent = faNum(items.length);
-
-  if(!items.length){
-    box.innerHTML = `<div class="empty"><span class="big">📚</span>هنوز درسی انتخاب نکرده‌اید.<br>از فهرست سمت راست سکشن‌ها را اضافه کنید.</div>`;
-    return;
-  }
-
-  // گروه‌بندی بر اساس روز
-  const byDay = {};
-  for(const it of items){
-    const days = (it.s.days && it.s.days.length) ? it.s.days : ['بدون زمان'];
-    for(const d of days) (byDay[d] = byDay[d] || []).push(it);
-  }
-
-  const order = [...DAYS, 'بدون زمان'];
-  let html = '';
-  for(const d of order){
-    if(!byDay[d]) continue;
-    html += `<div class="daygroup"><div class="daylabel">${d}</div>`;
-    for(const it of byDay[d]){
-      const t = it.s.start ? `${it.s.start}–${it.s.end}` : 'بدون زمان کلاس';
-      html += `
-        <div class="selitem">
-          <span class="dot"></span>
-          <div class="info">
-            <div class="t1">${it.c.ar}</div>
-            <div class="t2">${it.c.code} · ${t}</div>
-          </div>
-          <button class="rm" data-rm="${it.c.code}" title="حذف">✕</button>
-        </div>`;
-    }
-    html += `</div>`;
-  }
-  box.innerHTML = html;
-}
-
-function renderStats(){
-  document.getElementById('stCourses').textContent = faNum(courses.length);
-  const openCount = allSections().filter(x => !x.s.disabled && x.s.taken < x.s.cap).length;
-  document.getElementById('stSections').textContent = faNum(openCount);
-  document.getElementById('stSelected').textContent = faNum(Object.keys(selected).length);
-}
-
+const C=raw.map(([code,ar,en,k,ss,lock],i)=>{const c={code,ar,en,k,lock,hue:(i*47+210)%360};c.secs=ss.map(s=>{const[id,d,t,e,p,x]=s.split('|'),[a,b]=t.split('-'),[n,m]=e.split('/');return{id,d,t,a:tm(a),b:tm(b),n:+n,m:+m,p,x,c}});return c});
+const byId={};C.forEach(c=>c.secs.forEach(s=>byId[s.id]=s));
+let sel={},tab='all',hf=false,qs='';
+try{const o=JSON.parse(localStorage.getItem('mudamin')||'{}');for(const k in o)if(byId[o[k]])sel[k]=o[k]}catch(e){}
+const save=()=>{try{localStorage.setItem('mudamin',JSON.stringify(sel))}catch(e){}};
+const days=s=>[...s.d].map(d=>DN[d]).join('، ');
+const clash=s=>{for(const i of Object.values(sel)){const o=byId[i];if(o.c!==s.c&&[...s.d].some(d=>o.d.includes(d))&&s.a<o.b&&o.a<s.b)return o.c.code}return''};
+const btn=s=>{const cl=clash(s),full=s.n>=s.m,on=sel[s.c.code]===s.id,off=(full||cl)&&!on;
+return`<button class="s${on?' on':''}${off?' off':''}" data-id="${s.id}"><b>${days(s)}</b><span class="t"><bdi dir="ltr">${s.t.replace('-',' – ')}</bdi></span><em><bdi>${s.p||'استاد نامشخص'}</bdi></em><span class="m"><u style="width:${s.n/s.m*100}%"></u></span><small>${full?(s.x?'ظرفیت تکمیل، دکمه افزودن غیرفعال':'ظرفیت تکمیل'):cl?'تعارض با '+cl:(s.m-s.n)+' جای خالی از '+s.m}</small><small>سکشن <bdi>${s.id}</bdi></small></button>`};
+const card=c=>{const on=sel[c.code],vs=c.secs.filter(s=>!(hf&&s.n>=s.m&&s.id!==on));
+return`<article class="c${on?' done':''}${c.lock?' lock':''}" style="--hue:${c.hue}"><header><div><div class="tags"><span><bdi>${c.code}</bdi></span><span>${c.k==='m'?'اجباری':'اختیاری'}</span></div><h3>${c.ar}</h3><bdi class="en">${c.en}</bdi></div>${on?'<span class="tick">✓</span>':''}</header>${c.lock?`<p class="note">${c.lock}</p>`:`<div class="secs">${vs.map(btn).join('')||'<p class="note">همه سکشن‌های این درس پر است.</p>'}</div>`}</article>`};
 function render(){
-  renderCourses();
-  renderSidebar();
-  renderStats();
-}
-
-/* =========================================================
-   تعامل‌ها
-   ========================================================= */
-function toast(msg, ok = false){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast show' + (ok ? ' ok' : '');
-  clearTimeout(t._tm);
-  t._tm = setTimeout(() => t.classList.remove('show'), 2800);
-}
-
-function toggle(courseCode, secId){
-  const course = courses.find(c => c.code === courseCode);
-  const sec = getSec(course, secId);
-
-  if(sec.disabled) { toast(sec.lock || 'این سکشن غیرفعال است'); return; }
-  if(sec.taken >= sec.cap) { toast('این سکشن تکمیل است'); return; }
-
-  // حذف در صورت انتخاب قبلی
-  if(selected[courseCode] === secId){
-    delete selected[courseCode];
-    toast(`سکشن ${secId} از ${course.ar} حذف شد`, true);
-    render();
-    return;
-  }
-
-  // بررسی تداخل
-  const conf = conflictsFor(courseCode, sec);
-  if(conf.length){
-    const names = conf.map(x => `«${x.c.ar}» (سکشن ${x.s.id})`).join('، ');
-    toast(`⛔ تداخل زمانی با ${names}`);
-    return;
-  }
-
-  selected[courseCode] = secId;
-  toast(`✓ سکشن ${secId} به «${course.ar}» اضافه شد`, true);
-  render();
-}
-
-document.addEventListener('click', e => {
-  const addBtn = e.target.closest('.add');
-  if(addBtn && !addBtn.disabled){
-    toggle(addBtn.dataset.course, addBtn.dataset.sec);
-    return;
-  }
-  const rmBtn = e.target.closest('.rm');
-  if(rmBtn){
-    const code = rmBtn.dataset.rm;
-    delete selected[code];
-    render();
-    return;
-  }
-  const tab = e.target.closest('.tab');
-  if(tab){
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-    filter = tab.dataset.filter;
-    renderCourses();
-  }
-});
-
-document.getElementById('q').addEventListener('input', e => {
-  query = e.target.value;
-  renderCourses();
-});
-
-document.getElementById('reset').addEventListener('click', () => {
-  if(!Object.keys(selected).length) return;
-  selected = {};
-  toast('همه انتخاب‌ها پاک شد', true);
-  render();
-});
-
-/* شروع */
+const L=C.filter(c=>(tab==='all'||c.k===tab)&&(!qs||(c.code+c.ar+c.en).toLowerCase().includes(qs)));
+$('#list').innerHTML=L.map(card).join('')||'<p class="note">درسی پیدا نشد.</p>';
+const S=Object.values(sel).map(i=>byId[i]),hrs=S.reduce((t,s)=>t+(s.b-s.a)*s.d.length,0)/60;
+$('#n').textContent=$('#dn').textContent=S.length;$('#h').textContent=+hrs.toFixed(1);
+$('#ag').innerHTML=[...DO].map(d=>{const L=S.filter(s=>s.d.includes(d)).sort((x,y)=>x.a-y.a);return L.length?`<h4>${DN[d]}</h4>`+L.map(s=>`<div class="it" style="--hue:${s.c.hue}"><b>${s.c.ar}</b><span><bdi dir="ltr">${s.t.replace('-',' – ')}</bdi></span><span><bdi>${s.c.code}</bdi>، <bdi>${s.p||'استاد نامشخص'}</bdi></span></div>`).join(''):''}).join('')||'<p class="note">با انتخاب هر سکشن، برنامه هفته اینجا ساخته می‌شود.</p>';
+$('#sel').innerHTML=S.map(s=>`<li style="--hue:${s.c.hue}"><i></i><div><b>${s.c.ar}</b><small><bdi>${s.c.code}</bdi> / ${days(s)} / <span dir="ltr">${s.t.replace('-',' – ')}</span></small></div><button data-rm="${s.c.code}" aria-label="حذف ${s.c.ar}">×</button></li>`).join('')||'<li class="empty">هنوز سکشنی انتخاب نشده. از فهرست درس‌ها یک سکشن بزنید.</li>';
+let h='<div class="tc">';for(let i=0;i<=12;i++)h+=`<span style="top:${i*R}px">${i+8}:00</span>`;h+='</div>';
+for(const d of DO){h+='<div class="col">'+S.filter(s=>s.d.includes(d)).map(s=>`<div class="b${s.b-s.a<75?' sm':s.b-s.a>=120?' lg':''}" title="${s.c.ar}" style="--hue:${s.c.hue};top:${(s.a-480)/60*R}px;height:${(s.b-s.a)/60*R-2}px"><strong>${s.c.ar}</strong><span dir="ltr">${s.t.split('-')[0]}</span></div>`).join('')+'</div>'}
+$('#tb').innerHTML=h}
+$('#th').innerHTML='<span></span>'+[...DO].map(d=>`<b>${DN[d]}</b>`).join('');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
+$('#list').onclick=e=>{const b=e.target.closest('.s');if(!b)return;const s=byId[b.dataset.id],code=s.c.code;
+if(sel[code]===s.id)delete sel[code];
+else{const cl=clash(s);if(s.n>=s.m)return toast('ظرفیت این سکشن تکمیل است.');if(cl)return toast('این سکشن با '+cl+' تعارض زمانی دارد.');sel[code]=s.id}
+save();render()};
+$('#sel').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){delete sel[b.dataset.rm];save();render()}};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render()};
+$('#q').oninput=e=>{qs=e.target.value.trim().toLowerCase();render()};
+$('#hf').onchange=e=>{hf=e.target.checked;render()};
+$('#rs').onclick=()=>{sel={};save();render()};
+$('#cp').onclick=async()=>{const S=Object.values(sel).map(i=>byId[i]);if(!S.length)return toast('ابتدا چند سکشن انتخاب کنید.');
+const t=S.map(s=>s.c.code+' : '+s.id).join('\n');try{await navigator.clipboard.writeText(t);toast('شماره سکشن‌ها کپی شد.')}catch(e){toast(S.map(s=>s.id).join('، '))}};
+document.querySelector('.dock').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.v=b.dataset.v;document.querySelectorAll('.dock button').forEach(x=>x.classList.toggle('on',x===b));scrollTo(0,Math.max(0,document.querySelector('.wrap').offsetTop-14))};
 render();
 </script>
 </body>
